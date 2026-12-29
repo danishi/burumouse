@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var icon: CursorIcon!
     private var deadlineTimer: Timer?
+    private var permissionTimer: Timer?
     private var isLocked = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -71,6 +72,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             deadlineTimer = timer
         }
 
+        // Check again every few seconds, but only while waiting for the user to allow it.
+        permissionTimer?.invalidate()
+        permissionTimer = settings.isOn && !trusted
+            ? .scheduledTimer(withTimeInterval: 3, repeats: false) { [weak self] _ in self?.refresh() }
+            : nil
+
         icon.state = !settings.isOn ? .off : trusted ? .on : .needsPermission
         statusItem.button?.toolTip = "BuruMouse: \(statusText)"
     }
@@ -78,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusText: String {
         guard settings.isOn else { return L("オフ", "Off") }
         guard Jiggler.isTrusted else {
-            return L("アクセシビリティの許可が必要です", "Accessibility permission needed")
+            return L("カーソルを動かす許可が必要です", "Permission to move the cursor needed")
         }
         guard let deadline = settings.deadline else { return L("オン", "On") }
         let time = DateFormatter.localizedString(from: deadline, dateStyle: .none, timeStyle: .short)
@@ -92,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(withTitle: statusText, action: nil, keyEquivalent: "")
         if !Jiggler.isTrusted {
-            add(to: menu, L("アクセシビリティ設定を開く…", "Open Accessibility Settings…"), #selector(openAccessibility))
+            add(to: menu, L("許可の設定を開く…", "Open Permission Settings…"), #selector(openAccessibility))
         }
         menu.addItem(.separator())
         add(to: menu, settings.isOn ? L("オフにする", "Turn Off") : L("オンにする", "Turn On"), #selector(toggle))

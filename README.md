@@ -27,9 +27,9 @@ cd burumouse
 ./scripts/install.sh
 ```
 
-The first time you turn it on, macOS asks for **Accessibility** permission, which is needed to move the cursor. Allow BuruMouse in System Settings > Privacy & Security > Accessibility.
+The first time you turn it on, macOS asks for **Accessibility** permission, which is needed to move the cursor. Click **Open System Settings** in the dialog and switch on BuruMouse. The list is under Privacy & Security > Accessibility; newer versions of macOS use a different name for it.
 
-The app is signed ad hoc, so macOS treats each rebuild as a different app. If it stops moving the cursor after an update, remove BuruMouse from the Accessibility list and allow it again.
+The app is signed ad hoc, so macOS ties the permission to one exact build. After an update, `install.sh` clears the old permission and macOS asks again. If the icon stays a warning triangle although the switch is on, run `tccutil reset Accessibility io.github.danishi.burumouse`, quit BuruMouse and open it again.
 
 ## Privacy
 
@@ -64,9 +64,9 @@ cd burumouse
 ./scripts/install.sh
 ```
 
-初めてオンにすると、カーソルを動かすための**アクセシビリティ**の許可を求められます。「システム設定 > プライバシーとセキュリティ > アクセシビリティ」でBuruMouseを許可してください。
+初めてオンにすると、カーソルを動かすための**アクセシビリティ**の許可を求められます。ダイアログの「システム設定を開く」を押し、BuruMouseのスイッチをオンにしてください。場所は「プライバシーとセキュリティ > アクセシビリティ」で、macOS 27では「デバイスの制御とデータへのアクセス」という名前です。
 
-署名はアドホック署名のため、ビルドし直すとmacOSからは別のアプリに見えます。更新後にカーソルが動かなくなったら、アクセシビリティの一覧からBuruMouseを削除し、もう一度許可してください。
+署名はアドホック署名のため、macOSの許可は特定のビルドだけに結びつきます。更新すると`install.sh`が古い許可を消し、macOSがもう一度許可を求めます。スイッチがオンなのにアイコンが警告の三角のままなら、`tccutil reset Accessibility io.github.danishi.burumouse`を実行し、BuruMouseを終了して開き直してください。
 
 ### プライバシー
 
